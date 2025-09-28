@@ -1,0 +1,64 @@
+name: VCPKG Test
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-vcpkg:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        triplet: [x64-windows, x64-linux, x64-osx]
+        include:
+          - os: windows-latest
+            triplet: x64-windows
+          - os: ubuntu-latest
+            triplet: x64-linux
+          - os: macos-latest
+            triplet: x64-osx
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Setup vcpkg
+      uses: lukka/run-vcpkg@v9
+      with:
+        vcpkgGitCommitId: 'latest'
+        vcpkgGitCommitId: 'latest'
+
+    - name: Install dependencies
+      run: |
+        vcpkg install curl grpc protobuf nlohmann-json --triplet=${{ matrix.triplet }}
+
+    - name: Test package locally
+      run: |
+        # Create a test CMakeLists.txt
+        cat > test_cmake/CMakeLists.txt << 'EOF'
+        cmake_minimum_required(VERSION 3.16)
+        project(test_niksms)
+        find_package(KendezNiksmsSDK CONFIG REQUIRED)
+        add_executable(test_app test_vcpkg.cpp)
+        target_link_libraries(test_app KendezNiksmsSDK)
+        EOF
+        
+        # Copy test file
+        mkdir -p test_cmake
+        cp test_vcpkg.cpp test_cmake/
+        
+        # Build and test
+        cd test_cmake
+        cmake -B build -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
+        cmake --build build
+        ./build/test_app
+
+    - name: Upload test results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-results-${{ matrix.os }}
+        path: test_cmake/build/

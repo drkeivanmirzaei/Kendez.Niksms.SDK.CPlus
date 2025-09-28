@@ -1,0 +1,5 @@
+Source: kendez-niksms-sdk
+Version: 1.2.0
+Description: C++ SDK for Kendez.NikSms SMS Web Service (REST & gRPC)
+Homepage: https://webservice.niksms.com
+Build-Depends: curl, grpc, protobuf, nlohmann-json

@@ -1,0 +1,17 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# Find dependencies
+find_dependency(CURL REQUIRED)
+find_dependency(PkgConfig REQUIRED)
+find_dependency(Threads REQUIRED)
+find_dependency(nlohmann_json REQUIRED)
+
+# Check for gRPC and Protobuf
+pkg_check_modules(GRPC REQUIRED grpc++)
+pkg_check_modules(PROTOBUF REQUIRED protobuf)
+
+include("${CMAKE_CURRENT_LIST_DIR}/KendezNiksmsSDKTargets.cmake")
+
+check_required_components(KendezNiksmsSDK)

@@ -1,0 +1,32 @@
+{
+  "name": "niksms-cpp-sdk",
+  "version": "1.2.0",
+  "description": "C++ SDK for Kendez.NikSms SMS Web Service (REST & gRPC)",
+  "main": "include/niksms/niksms.h",
+  "scripts": {
+    "build": "mkdir -p build && cd build && cmake .. && make",
+    "build-debug": "mkdir -p build && cd build && cmake -DCMAKE_BUILD_TYPE=Debug .. && make",
+    "test": "mkdir -p build && cd build && cmake -DBUILD_TESTS=ON .. && make && ctest",
+    "clean": "rm -rf build",
+    "install": "mkdir -p build && cd build && cmake .. && make install"
+  },
+  "keywords": [
+    "sms",
+    "api",
+    "c++",
+    "grpc",
+    "rest",
+    "niksms",
+    "kendez"
+  ],
+  "author": "Kendez",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kendez/niksms-cpp-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/kendez/niksms-cpp-sdk/issues"
+  },
+  "homepage": "https://webservice.niksms.com"
+}
