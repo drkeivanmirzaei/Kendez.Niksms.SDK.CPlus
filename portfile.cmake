@@ -3,7 +3,7 @@
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
-    REPO kendez/niksms-cpp-sdk
+    REPO drkeivanmirzaei/Kendez.Niksms.SDK.CPlus
     REF v1.2.0
     SHA512 0  # Will be updated when the repository is created
     HEAD_REF main

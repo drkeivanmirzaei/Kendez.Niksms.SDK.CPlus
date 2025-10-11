@@ -1,0 +1,87 @@
+name: Publish to vcpkg
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        fetch-depth: 0
+    
+    - name: Extract version
+      id: version
+      run: |
+        if [[ $GITHUB_REF == refs/tags/v* ]]; then
+          echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+        else
+          echo "version=1.2.0" >> $GITHUB_OUTPUT
+        fi
+    
+    - name: Setup vcpkg
+      uses: lukka/run-vcpkg@v9
+      with:
+        vcpkgGitCommitId: 'latest'
+    
+    - name: Test package locally
+      run: |
+        # Create a test port
+        mkdir -p $VCPKG_ROOT/ports/kendez-niksms-sdk
+        
+        # Copy port files
+        cp vcpkg.json $VCPKG_ROOT/ports/kendez-niksms-sdk/
+        cp portfile.cmake $VCPKG_ROOT/ports/kendez-niksms-sdk/
+        cp CONTROL $VCPKG_ROOT/ports/kendez-niksms-sdk/
+        
+        # Update portfile for GitHub source
+        cat > $VCPKG_ROOT/ports/kendez-niksms-sdk/portfile.cmake << 'EOF'
+        vcpkg_from_github(
+            OUT_SOURCE_PATH SOURCE_PATH
+            REPO ${{ github.repository }}
+            REF v${{ steps.version.outputs.version }}
+            SHA512 0  # Will be calculated by vcpkg
+            HEAD_REF main
+        )
+        
+        vcpkg_cmake_configure(
+            SOURCE_PATH "${SOURCE_PATH}"
+            OPTIONS
+                -DBUILD_TESTS=OFF
+                -DBUILD_EXAMPLES=OFF
+        )
+        
+        vcpkg_cmake_build()
+        vcpkg_cmake_install()
+        vcpkg_cmake_config_fixup(
+            PACKAGE_NAME "KendezNiksmsSDK"
+            CONFIG_PATH "lib/cmake/KendezNiksmsSDK"
+        )
+        
+        file(INSTALL "${SOURCE_PATH}/LICENSE" 
+             DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" 
+             RENAME copyright)
+        EOF
+        
+        # Test installation
+        vcpkg install kendez-niksms-sdk --triplet=x64-linux
+    
+    - name: Create vcpkg PR
+      if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+      run: |
+        echo "Creating pull request to vcpkg repository..."
+        echo "Version: ${{ steps.version.outputs.version }}"
+        echo "Repository: ${{ github.repository }}"
+        echo "Tag: ${{ github.ref }}"
+        
+        # Here you would create a pull request to vcpkg
+        # This requires additional setup with GitHub CLI or API
+        echo "Manual step: Create PR to vcpkg repository with:"
+        echo "- Repository: ${{ github.repository }}"
+        echo "- Version: ${{ steps.version.outputs.version }}"
+        echo "- Tag: ${{ github.ref }}"
