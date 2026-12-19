@@ -87,11 +87,16 @@ namespace niksms {
 
     models::CreditResponse NiksmsRestClient::getCredit() {
         try {
-            std::string data = "{}";
+            std::map<std::string, utils::json> payload;
+            payload["ApiKey"] = api_key_;
+            payload["ServiceType"] = "SDK_CPlus";
+            std::string data = utils::JsonUtils::serialize(payload);
             utils::HttpResponse response = makeRequest("panel/credit", data);
             
             if (response.success) {
                 return parseCreditResponse(response.body);
+            } else if (response.status_code == 429) {
+                return models::CreditResponse(false, "RATE_LIMIT_EXCEEDED (HTTP 429): " + response.body);
             } else {
                 models::CreditResponse result(false, "HTTP request failed: " + response.message);
                 return result;
@@ -104,11 +109,16 @@ namespace niksms {
 
     models::PanelExpireDateResponse NiksmsRestClient::getPanelExpireDate() {
         try {
-            std::string data = "{}";
+            std::map<std::string, utils::json> payload;
+            payload["ApiKey"] = api_key_;
+            payload["ServiceType"] = "SDK_CPlus";
+            std::string data = utils::JsonUtils::serialize(payload);
             utils::HttpResponse response = makeRequest("panel/expire-date", data);
             
             if (response.success) {
                 return parsePanelExpireDateResponse(response.body);
+            } else if (response.status_code == 429) {
+                return models::PanelExpireDateResponse(false, "RATE_LIMIT_EXCEEDED (HTTP 429): " + response.body);
             } else {
                 models::PanelExpireDateResponse result(false, "HTTP request failed: " + response.message);
                 return result;

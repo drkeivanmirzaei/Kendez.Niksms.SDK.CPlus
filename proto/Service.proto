@@ -124,6 +124,7 @@ message GrpcWebServiceSendSmsSingleRequest{
 	GrpcApiType ApiType = 9;
 	bool Debug = 10;
 	int32 Priority = 11;
+	string Prefix = 12;
 }
 
 message GrpcWebServiceSendSmsSingleResponse{
@@ -141,6 +142,7 @@ message GrpcWebServiceSendSmsGroupRequest{
 	GrpcApiType ApiType = 8;
 	bool Debug = 9;
 	int32 Priority = 10;
+	string Prefix = 11;
 }
 
 message GrpcWebServiceSendSmsGroupResponse{
@@ -157,6 +159,7 @@ message GrpcWebServiceSendSmsPtpRequest{
 	GrpcApiType ApiType = 7;
 	bool Debug = 8;
 	int32 Priority = 9;
+	string Prefix = 10;
 }
 
 message GrpcWebServiceSendSmsPtpResponse{
@@ -175,6 +178,7 @@ message GrpcWebServiceSendSmsOtpRequest{
 	GrpcApiType ApiType = 9;
 	bool Debug = 10;
 	int32 Priority = 11;
+	string Prefix = 12;
 }
 
 message GrpcWebServiceSendSmsOtpResponse{
